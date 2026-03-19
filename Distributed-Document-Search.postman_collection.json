@@ -1,0 +1,714 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+		"name": "Distributed Document Search API",
+		"description": "Complete API collection for the Distributed Document Search Service with multi-tenant support, full-text search, and enterprise features.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "12345678"
+	},
+	"item": [
+		{
+			"name": "Health & Status",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/api/v1/health",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"health"
+							]
+						},
+						"description": "Check the health status of the service and all dependencies (Elasticsearch, PostgreSQL, Redis)"
+					},
+					"response": []
+				},
+				{
+					"name": "Service Info",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								""
+							]
+						},
+						"description": "Get basic service information and available endpoints"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for checking service health and status"
+		},
+		{
+			"name": "Document Management",
+			"item": [
+				{
+					"name": "Index Document",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 202) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"DOCUMENT_ID\", jsonData.document_id);",
+									"    pm.test(\"Document ID saved\", function () {",
+									"        pm.expect(jsonData.document_id).to.exist;",
+									"    });",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "X-API-Key",
+								"value": "{{API_KEY}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Introduction to Distributed Systems\",\n  \"content\": \"Distributed systems are collections of independent computers that appear to users as a single coherent system. Key challenges include consistency, availability, and partition tolerance (CAP theorem). This guide covers fundamental concepts, architectural patterns, and best practices for building scalable distributed systems.\",\n  \"metadata\": {\n    \"author\": \"Alice Johnson\",\n    \"tags\": [\"distributed-systems\", \"architecture\", \"CAP-theorem\"],\n    \"category\": \"engineering\",\n    \"difficulty\": \"intermediate\",\n    \"published_date\": \"2026-03-19\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/v1/documents",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"documents"
+							]
+						},
+						"description": "Index a new document with title, content, and metadata. Returns 202 Accepted with document ID."
+					},
+					"response": []
+				},
+				{
+					"name": "Index Document - Elasticsearch",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 202) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"ES_DOC_ID\", jsonData.document_id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "X-API-Key",
+								"value": "{{API_KEY}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Elasticsearch Performance Optimization\",\n  \"content\": \"Learn how to optimize Elasticsearch for production workloads. Topics include shard sizing, index lifecycle management, query optimization, cluster configuration, and monitoring strategies. Best practices for achieving sub-second search latency at scale.\",\n  \"metadata\": {\n    \"author\": \"Bob Smith\",\n    \"tags\": [\"elasticsearch\", \"performance\", \"optimization\", \"search\"],\n    \"category\": \"database\",\n    \"difficulty\": \"advanced\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/v1/documents",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"documents"
+							]
+						},
+						"description": "Index a document about Elasticsearch optimization"
+					},
+					"response": []
+				},
+				{
+					"name": "Index Document - Microservices",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "X-API-Key",
+								"value": "{{API_KEY}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Microservices Architecture Patterns\",\n  \"content\": \"Explore common microservices patterns including API Gateway, Service Discovery, Circuit Breaker, and Event-Driven Architecture. Best practices for building resilient distributed systems with proper service boundaries and communication patterns.\",\n  \"metadata\": {\n    \"author\": \"Carol Williams\",\n    \"tags\": [\"microservices\", \"architecture\", \"patterns\", \"resilience\"],\n    \"category\": \"engineering\",\n    \"difficulty\": \"advanced\"\n  }\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/v1/documents",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"documents"
+							]
+						},
+						"description": "Index a document about microservices patterns"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Document by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{API_KEY}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/v1/documents/{{DOCUMENT_ID}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"documents",
+								"{{DOCUMENT_ID}}"
+							]
+						},
+						"description": "Retrieve a specific document by its ID. Returns full document content and metadata."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Document",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{API_KEY}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/v1/documents/{{DOCUMENT_ID}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"documents",
+								"{{DOCUMENT_ID}}"
+							]
+						},
+						"description": "Delete a document from the index. Returns 204 No Content on success."
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for managing documents (create, read, delete)"
+		},
+		{
+			"name": "Search",
+			"item": [
+				{
+					"name": "Search - Basic Query",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{API_KEY}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/v1/search?q=distributed",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "distributed",
+									"description": "Search query"
+								}
+							]
+						},
+						"description": "Basic full-text search across all documents for the authenticated tenant"
+					},
+					"response": []
+				},
+				{
+					"name": "Search - With Pagination",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{API_KEY}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/v1/search?q=optimization&page=1&size=10",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "optimization"
+								},
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number (default: 1)"
+								},
+								{
+									"key": "size",
+									"value": "10",
+									"description": "Results per page (default: 20, max: 100)"
+								}
+							]
+						},
+						"description": "Search with pagination parameters"
+					},
+					"response": []
+				},
+				{
+					"name": "Search - All Documents",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{API_KEY}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/v1/search?q=&page=1&size=20",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "",
+									"description": "Empty query returns all documents"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "size",
+									"value": "20"
+								}
+							]
+						},
+						"description": "Get all documents for the tenant (empty query)"
+					},
+					"response": []
+				},
+				{
+					"name": "Search - Elasticsearch",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{API_KEY}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/v1/search?q=elasticsearch",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "elasticsearch"
+								}
+							]
+						},
+						"description": "Search for documents containing 'elasticsearch'"
+					},
+					"response": []
+				},
+				{
+					"name": "Search - Microservices",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{API_KEY}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/v1/search?q=microservices",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "microservices"
+								}
+							]
+						},
+						"description": "Search for documents about microservices"
+					},
+					"response": []
+				},
+				{
+					"name": "Search - Performance",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{API_KEY}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/v1/search?q=performance optimization",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "performance optimization"
+								}
+							]
+						},
+						"description": "Multi-word search query"
+					},
+					"response": []
+				}
+			],
+			"description": "Full-text search endpoints with relevance ranking and pagination"
+		},
+		{
+			"name": "Authentication Tests",
+			"item": [
+				{
+					"name": "No API Key (Should Fail)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/api/v1/search?q=test",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "test"
+								}
+							]
+						},
+						"description": "Test request without API key - should return 401 Unauthorized"
+					},
+					"response": []
+				},
+				{
+					"name": "Invalid API Key (Should Fail)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "invalid_key_12345"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/v1/search?q=test",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "test"
+								}
+							]
+						},
+						"description": "Test request with invalid API key - should return 401 Unauthorized"
+					},
+					"response": []
+				},
+				{
+					"name": "Enterprise Tenant - Index",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "X-API-Key",
+								"value": "enterprise_api_key_456"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Enterprise Document Management\",\n  \"content\": \"Advanced document management strategies for enterprise organizations with compliance requirements and high-volume needs.\",\n  \"metadata\": {\n    \"tier\": \"enterprise\",\n    \"author\": \"Enterprise Team\",\n    \"tags\": [\"enterprise\", \"compliance\", \"management\"]\n  }\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/v1/documents",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"documents"
+							]
+						},
+						"description": "Index document using enterprise tenant API key"
+					},
+					"response": []
+				},
+				{
+					"name": "Enterprise Tenant - Search",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "enterprise_api_key_456"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/v1/search?q=enterprise",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"search"
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "enterprise"
+								}
+							]
+						},
+						"description": "Search using enterprise tenant API key"
+					},
+					"response": []
+				}
+			],
+			"description": "Test authentication and multi-tenant isolation"
+		},
+		{
+			"name": "Error Cases",
+			"item": [
+				{
+					"name": "Invalid Document (Missing Title)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "X-API-Key",
+								"value": "{{API_KEY}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"content\": \"This document is missing a title field\"\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/v1/documents",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"documents"
+							]
+						},
+						"description": "Test validation error - should return 400 Bad Request"
+					},
+					"response": []
+				},
+				{
+					"name": "Document Not Found",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{API_KEY}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/v1/documents/nonexistent_document_id",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"documents",
+								"nonexistent_document_id"
+							]
+						},
+						"description": "Test 404 error for non-existent document"
+					},
+					"response": []
+				},
+				{
+					"name": "Invalid Endpoint",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "X-API-Key",
+								"value": "{{API_KEY}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/v1/invalid-endpoint",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"api",
+								"v1",
+								"invalid-endpoint"
+							]
+						},
+						"description": "Test 404 error for invalid endpoint"
+					},
+					"response": []
+				}
+			],
+			"description": "Test error handling and validation"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "BASE_URL",
+			"value": "http://localhost:3000",
+			"type": "string"
+		},
+		{
+			"key": "API_KEY",
+			"value": "demo_api_key_123",
+			"type": "string"
+		},
+		{
+			"key": "DOCUMENT_ID",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "ES_DOC_ID",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
